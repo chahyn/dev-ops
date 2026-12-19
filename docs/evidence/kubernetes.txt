@@ -1,0 +1,12 @@
+NAME                         STATUS   ROLES           AGE   VERSION
+node/dev-ops-control-plane   Ready    control-plane   24m   v1.37.0
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/task-api   1/1     1            1           24m
+
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/task-api-7f8c4c685f-tt9qg   1/1     Running   0          39s
+
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/kubernetes   ClusterIP   10.96.0.1       <none>        443/TCP        24m
+service/task-api     NodePort    10.96.237.129   <none>        80:30080/TCP   24m
