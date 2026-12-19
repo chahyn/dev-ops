@@ -1,4 +1,4 @@
-"""Metrics, structured logs and tracing for every request."""
+"""Metrics, structured logs, tracing and security headers for every request."""
 import json
 import logging
 import os
@@ -47,6 +47,9 @@ def setup_observability(app: FastAPI) -> None:
         except Exception as exc:
             error = exc
             response = JSONResponse({"detail": "Internal Server Error"}, status_code=500)
+        # Security headers requested by the OWASP ZAP scan.
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
         duration = time.perf_counter() - start
         # The route template (/tasks/{task_id}) keeps the number of metric series small.
         path = getattr(request.scope.get("route"), "path", "unmatched")

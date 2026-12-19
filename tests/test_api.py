@@ -58,3 +58,9 @@ def test_unknown_task_returns_404():
     assert client.get("/tasks/999").status_code == 404
     assert client.put("/tasks/999", json={"title": "x"}).status_code == 404
     assert client.delete("/tasks/999").status_code == 404
+
+
+def test_security_headers_are_set():
+    headers = client.get("/tasks").headers
+    assert headers["X-Content-Type-Options"] == "nosniff"
+    assert headers["Cross-Origin-Resource-Policy"] == "same-origin"
