@@ -1,0 +1,14 @@
+{"time": "2026-12-19 12:16:37,763", "level": "INFO", "message": "request", "method": "GET", "path": "/tasks", "status": 200, "duration_ms": 0.29, "trace_id": "da34998cb4dc09a5299a663d936359a0"}
+{"time": "2026-12-19 12:16:37,992", "level": "INFO", "message": "request", "method": "GET", "path": "/tasks/148", "status": 200, "duration_ms": 0.29, "trace_id": "6e7c49cd7654de53b505949a21136848"}
+{"time": "2026-12-19 12:16:38,233", "level": "INFO", "message": "request", "method": "PUT", "path": "/tasks/148", "status": 200, "duration_ms": 0.58, "trace_id": "b4378f3f2a953799c0dd439e5ed24c89"}
+{"time": "2026-12-19 12:16:39,456", "level": "INFO", "message": "request", "method": "POST", "path": "/tasks", "status": 201, "duration_ms": 0.84, "trace_id": "e63b3a597bdbf1a456274ff5fe07ec7d"}
+{"time": "2026-12-19 12:16:39,697", "level": "INFO", "message": "request", "method": "GET", "path": "/tasks", "status": 200, "duration_ms": 0.3, "trace_id": "1817507e5fa8756fa70e45637fd23b87"}
+{"time": "2026-12-19 12:16:39,927", "level": "INFO", "message": "request", "method": "GET", "path": "/tasks/149", "status": 200, "duration_ms": 0.28, "trace_id": "c1b6382a1eec3df34baaef7c81004c18"}
+{"time": "2026-12-19 12:16:40,169", "level": "INFO", "message": "request", "method": "PUT", "path": "/tasks/149", "status": 200, "duration_ms": 0.6, "trace_id": "084a8c55a2e70b6475ca1acfd5d52fd3"}
+{"time": "2026-12-19 12:16:41,380", "level": "INFO", "message": "request", "method": "POST", "path": "/tasks", "status": 201, "duration_ms": 0.7, "trace_id": "d7c546fc08ff692cc0a6402c6a88f4a1"}
+{"time": "2026-12-19 12:16:41,623", "level": "INFO", "message": "request", "method": "GET", "path": "/tasks", "status": 200, "duration_ms": 0.4, "trace_id": "f74e1c08d6e8a91f7e0686e738027e3b"}
+{"time": "2026-12-19 12:16:41,864", "level": "INFO", "message": "request", "method": "GET", "path": "/tasks/150", "status": 200, "duration_ms": 0.38, "trace_id": "1b5010496142e748bd48c27e58250067"}
+{"time": "2026-12-19 12:16:42,109", "level": "INFO", "message": "request", "method": "PUT", "path": "/tasks/150", "status": 200, "duration_ms": 0.62, "trace_id": "f8d209a6b718bed7815cc207ef572d5e"}
+{"time": "2026-12-19 12:16:42,350", "level": "INFO", "message": "request", "method": "DELETE", "path": "/tasks/150", "status": 204, "duration_ms": 0.34, "trace_id": "43b76321f862fa0ff3e1d197d6593b12"}
+{"time": "2026-12-19 12:16:42,593", "level": "WARNING", "message": "request", "method": "GET", "path": "/tasks/9999", "status": 404, "duration_ms": 0.43, "trace_id": "cff0957332663413c09a3e1b73dff65e"}
+{"time": "2026-12-19 12:16:42,837", "level": "WARNING", "message": "request", "method": "POST", "path": "/tasks", "status": 422, "duration_ms": 0.59, "trace_id": "555b9ea98bd971cf6ff8e7e075c2b1ae"}
