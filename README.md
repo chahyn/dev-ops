@@ -4,6 +4,8 @@
 
 A small REST API to create, list, view, update and delete tasks. The API is simple on purpose: the goal of the project is to take it through a complete DevOps workflow, with automated tests, CI/CD, Docker, observability, security scans and Kubernetes.
 
+**Authors:** Chahine Ouledouhiba and Ayoub Tlili
+
 **Contents**
 
 - [How it works](#how-it-works)
@@ -18,6 +20,7 @@ A small REST API to create, list, view, update and delete tasks. The API is simp
 - [Security](#security)
 - [Limits](#limits)
 - [Troubleshooting](#troubleshooting)
+- [Report and presentation](#report-and-presentation)
 
 ## How it works
 
@@ -55,6 +58,7 @@ k8s/
   deployment.yaml       How the API runs in Kubernetes
   service.yaml          How the API is reached from outside
 .github/workflows/      CI/CD pipeline
+docs/                   Final report and presentation
 docs/evidence/          Screenshots, logs, metrics and scan results
 ```
 
@@ -308,7 +312,7 @@ Traces are sent only if the `OTEL_EXPORTER_OTLP_ENDPOINT` variable contains an a
 
 ### Evidence
 
-[Metrics](docs/evidence/metrics.txt) · [Logs](docs/evidence/logs.jsonl) · [List of traces](docs/evidence/jaeger-traces.png) · [Kubernetes resources](docs/evidence/kubernetes.txt)
+[Metrics](docs/evidence/metrics.txt) · [Logs](docs/evidence/logs.jsonl) · [Error log](docs/evidence/error-log.jsonl) (from a failure caused on purpose) · [List of traces](docs/evidence/jaeger-traces.png) · [Kubernetes resources](docs/evidence/kubernetes.txt)
 
 ## Security
 
@@ -343,3 +347,17 @@ bandit -r app
 | The dashboard or Jaeger is empty | Send a few requests, then wait about 10 seconds |
 | PowerShell refuses to run `Activate.ps1` | Run `Set-ExecutionPolicy -Scope Process RemoteSigned`, then try again |
 | Kubernetes still runs an old image | Delete the cluster with `kind delete cluster --name dev-ops`, then deploy again |
+
+## Report and presentation
+
+- [Final report](docs/report.pdf), written in LaTeX ([source](docs/report.tex))
+- [Presentation](docs/presentation.html) and its [speaker notes](docs/speaker-notes.md)
+
+GitHub shows the code of the presentation instead of the slides. To present, open `docs/presentation.html` from your copy of the project in a browser. Use the arrow keys to move and `F` for full screen. It works offline.
+
+To rebuild the report:
+
+```bash
+cd docs
+pdflatex report.tex
+```

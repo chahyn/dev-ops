@@ -1,0 +1,107 @@
+% Compile with: pdflatex report.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks,pdftitle={DevOps Project: Final Report},pdfauthor={Chahine Ouledouhiba and Ayoub Tlili}]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\widowpenalty=10000
+\clubpenalty=10000
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries DevOps Project: Final Report}\\[6pt]
+  {\large Task List API}\\[8pt]
+  {\large Chahine Ouledouhiba \quad Ayoub Tlili}\\[4pt]
+  \url{https://github.com/chahyn/dev-ops}
+\end{center}
+
+\section{Architecture}
+
+The service is a small REST API that creates, lists, views, updates and deletes tasks. It is 135 lines of Python in two files: one for the API, one for observability. Tasks are kept in memory, which keeps the service simple but means they are lost on restart.
+
+The same Dockerfile is used everywhere. Docker Compose builds it and runs it next to the monitoring tools, the pipeline tests it in a temporary Kubernetes cluster, and the local cluster downloads the published version.
+
+\begin{center}
+\begin{tikzpicture}[
+  box/.style={draw, minimum width=2.9cm, minimum height=0.85cm, align=center, font=\small},
+  every path/.style={-{Stealth[length=2.2mm]}},
+  lab/.style={font=\footnotesize, midway, above}]
+  \node[box] (graf) at (0,0.75)    {Grafana};
+  \node[box] (prom) at (4.4,0.75)  {Prometheus};
+  \node[box] (cli)  at (4.4,-0.75) {Client};
+  \node[box, very thick] (api) at (9,0) {Task List API};
+  \node[box] (jae)  at (13.4,0.75)  {Jaeger};
+  \node[box] (log)  at (13.4,-0.75) {JSON logs};
+  \draw (graf) -- node[lab] {queries} (prom);
+  \draw (prom) -- node[lab] {reads} (api);
+  \draw (cli)  -- node[lab, below] {calls} (api);
+  \draw (api)  -- node[lab] {traces} (jae);
+  \draw (api)  -- node[lab, below] {writes} (log);
+\end{tikzpicture}
+\end{center}
+
+\section{Tools}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+  \toprule
+  \textbf{Area} & \textbf{Tools} \\
+  \midrule
+  API and tests   & Python 3.13, FastAPI, pytest \\
+  Version control & Git and GitHub, with issues and dedicated pull requests \\
+  CI/CD           & GitHub Actions, GitHub Container Registry \\
+  Containers      & Docker, Docker Compose \\
+  Observability   & Prometheus, Grafana, OpenTelemetry, Jaeger \\
+  Security        & Bandit (SAST), OWASP ZAP (DAST) \\
+  Kubernetes      & kind \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\section{CI/CD pipeline}
+
+The pipeline runs on every pull request and on the main branch. It runs the tests and the static scan first. It then builds the image, deploys it to a temporary kind cluster and scans the running API. On main, the image that passed is published. A failure at any step stops the publication.
+
+\section{Observability}
+
+\textbf{Metrics.} The \code{/metrics} endpoint exposes the request count and response time per route. Prometheus collects them every 5 seconds and Grafana shows them on a dashboard.
+
+\textbf{Logs.} Each request writes one JSON line with its method, path, status, duration and trace ID. Unexpected errors include the stack trace in the log, while the client only receives a generic message.
+
+\textbf{Tracing.} OpenTelemetry creates a trace for each API request. In the Docker Compose setup, traces are sent to Jaeger. The trace ID in the logs makes it possible to go from a log line to its trace.
+
+\section{Security}
+
+\textbf{SAST.} Bandit found no issues in the source code.
+
+\textbf{DAST.} The first OWASP ZAP scan found two low-risk issues, both missing headers: \code{Cross-Origin-Resource-Policy} and \code{X-Content-Type-Options}. The pipeline failed, the headers were added with a test, and the next scan had no warnings.
+
+The container also runs as a non-root user. In Kubernetes it has a read-only file system and no extra Linux privileges.
+
+\section{Kubernetes setup}
+
+The manifests define a Deployment and a Service. Kubernetes uses the \code{/health} endpoint to know when the pod is ready and to restart it if it stops responding. The Service makes the API available at \code{localhost:8080}. CPU and memory are limited.
+
+There is only one replica, on purpose: because tasks are in memory, several pods would each have a different list. Running more would first require a shared database.
+
+\section{Lessons learned}
+
+\textbf{Scanning the running service finds different problems.} Bandit reported nothing, but ZAP found missing headers that only appear in real responses.
+
+\textbf{Where data is stored limits scaling.} Keeping tasks in memory made the code short, but fixes the service to one replica.
+
+\textbf{A cluster can keep running an old image.} Loading the published image into kind failed, and the cluster silently kept the previous version. Checking the image digest confirmed the fix.
+
+\textbf{Not every pipeline failure is a code problem.} The first publication was refused by the registry, and the same job passed when it was run again without changes.
+
+\end{document}
