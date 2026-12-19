@@ -348,5 +348,14 @@ bandit -r app
 
 ## Report and presentation
 
-- Final report: [PDF](docs/report.pdf) or [Word](docs/report.docx)
-- [Presentation slides](docs/presentation.pptx)
+- [Final report](docs/report.pdf), written in LaTeX ([source](docs/report.tex))
+- [Presentation](docs/presentation.html) and its [speaker notes](docs/speaker-notes.md)
+
+GitHub shows the code of the presentation instead of the slides. To present, open `docs/presentation.html` from your copy of the project in a browser. Use the arrow keys to move and `F` for full screen. It works offline.
+
+To rebuild the report:
+
+```bash
+cd docs
+pdflatex report.tex
+```
