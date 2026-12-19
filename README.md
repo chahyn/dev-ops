@@ -4,6 +4,8 @@
 
 A small REST API to create, list, view, update and delete tasks. The API is simple on purpose: the goal of the project is to take it through a complete DevOps workflow, with automated tests, CI/CD, Docker, observability, security scans and Kubernetes.
 
+**Authors:** Chahine Ouledouhiba and Ayoub Tlili
+
 **Contents**
 
 - [How it works](#how-it-works)
