@@ -8,6 +8,9 @@ on:
 permissions:
   contents: read
 
+env:
+  IMAGE: ghcr.io/chahyn/dev-ops
+
 jobs:
   test:
     name: Build and test
@@ -21,5 +24,65 @@ jobs:
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest
-      - name: Build the Docker image
-        run: docker build -t task-api .
+
+  sast:
+    name: SAST (Bandit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install bandit==1.9.4
+      - name: Scan the source code
+        run: |
+          set -o pipefail
+          bandit -r app | tee sast-report.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sast-report
+          path: sast-report.txt
+
+  deploy:
+    name: Deploy, DAST (OWASP ZAP) and publish
+    needs: [test, sast]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image
+        run: docker build -t "$IMAGE:latest" -t "$IMAGE:${{ github.sha }}" .
+      - name: Create a kind cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: dev-ops
+          config: kind-config.yaml
+      - name: Deploy to Kubernetes
+        run: |
+          kind load docker-image "$IMAGE:latest" --name dev-ops
+          kubectl apply -f k8s/
+          kubectl rollout status deployment/task-api --timeout=120s
+      - name: Check that the deployed API answers
+        run: curl --fail --silent --show-error --retry 5 --retry-all-errors http://localhost:8080/health
+      - name: Scan the deployed API
+        run: |
+          mkdir -m 777 zap
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk" ghcr.io/zaproxy/zaproxy:2.17.1 \
+            zap-api-scan.py -t http://localhost:8080/openapi.json -f openapi \
+            -r dast-report.html -w dast-report.md
+      - name: Show pod logs if something failed
+        if: failure()
+        run: kubectl logs deployment/task-api --tail=100
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dast-report
+          path: zap/
+      - name: Publish the image
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push --all-tags "$IMAGE"
